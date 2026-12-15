@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heavenly Peak · a murim game on Gno.land</title>
+<meta name="description" content="Three sects. One peak. A murim cultivation game that lives entirely in one Gno.land realm.">
+<style>
+  :root {
+    --ink: #101b21; --panel: #17252b; --panel2: #1d2f36; --line: #2b3f47;
+    --paper: #f6ead3; --soft: #b7c4bf; --dim: #7f918b; --gilt: #f0bc70; --risk: #ff9381;
+    --hua: #ffb4c5; --tang: #a9dfb9; --demon: #ff9884;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--paper); }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; font-weight: 700; }
+  a { color: var(--gilt); }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+  header { border-bottom: 1px solid var(--line); background: #0c161b; position: sticky; top: 0; z-index: 5; }
+  header .wrap { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .brand { font-size: 22px; letter-spacing: 1px; color: var(--paper); text-decoration: none; }
+  .brand small { display: block; font: 11px system-ui, sans-serif; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+  .spacer { flex: 1; }
+  .chip { font-size: 12px; color: var(--soft); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
+  .chip b { color: var(--paper); font-weight: 600; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--tang); margin-right: 6px; vertical-align: 1px; }
+  .dot.off { background: var(--risk); }
+
+  .btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 650; background: var(--gilt); color: #1b1408; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--paper); border: 1px solid var(--line); }
+  .btn.danger { background: var(--risk); color: #2a0f0a; }
+  .btn.small { padding: 6px 11px; font-size: 13px; border-radius: 8px; }
+  .btn.block { width: 100%; padding: 13px; font-size: 16px; }
+
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 18px; }
+  .how div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .how b { display: block; font-family: Georgia, serif; font-size: 17px; color: var(--gilt); margin-bottom: 2px; }
+  .how span { color: var(--soft); font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; padding-bottom: 50px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+  .card h2 { font-size: 19px; margin: 0 0 4px; }
+  .card .sub { color: var(--dim); font-size: 13px; margin: 0 0 14px; }
+  .atlas { width: 100%; display: block; border-radius: 12px; background: #0b1418; aspect-ratio: 900 / 586; }
+
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .who { min-width: 0; flex: 1; }
+  .who .n { font-weight: 650; }
+  .who .m { font-size: 12.5px; color: var(--dim); }
+  .seal { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: Georgia, serif; font-weight: 700; color: var(--ink); flex: none; }
+  .bar { height: 7px; border-radius: 9px; background: #0d171b; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; border-radius: 9px; background: var(--gilt); transition: width .6s; }
+  .bar.hot i { background: var(--risk); }
+  .acts { display: flex; gap: 6px; flex: none; }
+  .verdict { font-size: 11.5px; margin-top: 3px; }
+  .win { color: var(--tang); } .lose { color: var(--risk); }
+
+  .me .big { font-family: Georgia, serif; font-size: 24px; margin: 0; }
+  .me .stage { color: var(--gilt); font-size: 14px; margin-bottom: 12px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .stat { background: var(--panel2); border-radius: 10px; padding: 9px 11px; }
+  .stat small { display: block; color: var(--dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat b { font-size: 18px; }
+  .status { background: var(--panel2); border-left: 3px solid var(--gilt); border-radius: 8px; padding: 10px 12px; margin: 10px 0 14px; font-size: 14px; }
+  .status.hot { border-color: var(--risk); }
+  .status.calm { border-color: var(--tang); }
+  .stack { display: grid; gap: 8px; }
+  .hint { color: var(--dim); font-size: 12.5px; margin: 6px 0 0; }
+
+  .sects { display: grid; gap: 10px; margin: 12px 0; }
+  .sect { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; text-align: left; background: var(--panel2); color: var(--paper); }
+  .sect b { font-family: Georgia, serif; font-size: 16px; }
+  .sect span { display: block; color: var(--soft); font-size: 13px; }
+  .sect.on { outline: 2px solid var(--gilt); }
+  input[type=text] { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0d171b; color: var(--paper); font: inherit; }
+  input[type=text]:focus { outline: 2px solid var(--gilt); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  td, th { padding: 7px 4px; border-top: 1px solid var(--line); text-align: left; }
+  th { color: var(--dim); font-weight: 500; font-size: 12px; border-top: 0; }
+  td.r, th.r { text-align: right; }
+  .holds { color: var(--gilt); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .chron { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .chron li { padding: 7px 0; border-top: 1px solid var(--line); color: var(--soft); }
+  .chron li:first-child { border-top: 0; }
+  .chron code { color: var(--dim); font-size: 11.5px; margin-right: 4px; }
+  .chron strong { color: var(--paper); }
+  .empty { color: var(--dim); font-size: 14px; }
+
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #0c161b; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; max-width: min(560px, 92vw); box-shadow: 0 10px 30px #0008; font-size: 14px; display: none; z-index: 10; }
+  #toast.ok { border-color: var(--tang); } #toast.err { border-color: var(--risk); }
+  footer { color: var(--dim); font-size: 12.5px; padding: 0 0 40px; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .how { grid-template-columns: 1fr; }
+    #side { order: -1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand serif" href="#">Heavenly Peak<small>Murim on Gno.land</small></a>
+    <div class="spacer"></div>
+    <span class="chip" id="netChip"><span class="dot off"></span>Connecting to Onyx…</span>
+    <span id="walletSlot"><button class="btn small" id="connectBtn">Connect Adena</button></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="how">
+    <div><b>1. Seclude</b><span>Sit in closed-door cultivation. Qi gathers every block.</span></div>
+    <div><b>2. Emerge in time</b><span>Bank your qi before rivals ambush you or it overflows.</span></div>
+    <div><b>3. Break through</b><span>Spend banked qi to climb 6 stages to Heavenly Ascension.</span></div>
+  </section>
+
+  <div class="grid">
+    <div id="mainCol">
+      <section class="card">
+        <h2>The Peak</h2>
+        <p class="sub">Drawn live by the realm itself. The sect with the most stages holds the summit.</p>
+        <img class="atlas" id="atlas" alt="Live map of the Heavenly Peak">
+      </section>
+
+      <section class="card">
+        <h2>In seclusion now</h2>
+        <p class="sub">Their qi grows every block. Ambush a rival from another sect to steal half of it, or guard your own.</p>
+        <div id="secluded"><p class="empty">Loading…</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Chronicle</h2>
+        <p class="sub">Every move, written on-chain.</p>
+        <ul class="chron" id="chron"></ul>
+      </section>
+    </div>
+
+    <aside id="side">
+      <section class="card me" id="me"><p class="empty">Loading…</p></section>
+
+      <section class="card">
+        <h2>The three sects</h2>
+        <table id="sectTable"></table>
+      </section>
+
+      <section class="card">
+        <h2>Strongest cultivators</h2>
+        <table id="board"></table>
+        <div id="stele"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="wrap">
+  Everything here is read from and written to one realm on the Onyx testnet:
+  <a id="realmLink" target="_blank" rel="noopener">view the realm on gno.land</a> ·
+  <a href="https://github.com/Truthgeng/Heavenly-Peak" target="_blank" rel="noopener">source</a>.
+  Moves cost a small amount of test GNOT for gas.
+</footer>
+
+<div id="toast"></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Config
+// ---------------------------------------------------------------------------
+const OWNER = "g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z";
+const PKG = "gno.land/r/" + OWNER + "/heavenlypeak";
+const CHAIN_ID = "onyx-1";
+const RPCS = ["https://rpc.onyx.testnets.gno.land", "https://onyx.rpc.onbloc.xyz"];
+const GNOWEB = "https://gnoweb.onyx.testnets.gno.land/r/" + OWNER + "/heavenlypeak";
+
+// Rules, mirrored from game.gno for instant feedback between polls.
+const STAGES = ["Mortal", "Body Tempering", "Qi Condensation", "Foundation Establishment", "Core Formation", "Nascent Soul", "Heavenly Ascension"];
+const COST = [60, 150, 300, 550, 900, 1400];
+const ASCENSION = 6;
+const rate = s => 2 + s;
+const cap = s => s >= ASCENSION ? 0 : COST[s] * 2;
+const SECTS = {
+  hua:   { name: "Mount Hua Sect",      color: "var(--hua)",   line: "Plum-blossom swordsmen. Righteous, proud, fast." },
+  tang:  { name: "Tang Clan",           color: "var(--tang)",  line: "Poison and hidden weapons. Patient and precise." },
+  demon: { name: "Heavenly Demon Cult", color: "var(--demon)", line: "Forbidden arts. Strength above all else." },
+};
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+let rpc = RPCS[0];
+let height = 0;
+let heightAt = 0;   // Date.now() when height was read
+let world = null;   // parsed realm state
+let me = null;      // connected wallet address
+let busy = false;
+let chosenSect = "";
+
+const $ = id => document.getElementById(id);
+document.getElementById("realmLink").href = GNOWEB;
+
+// ---------------------------------------------------------------------------
+// Chain reads
+// ---------------------------------------------------------------------------
+async function rpcFetch(path, init) {
+  let lastErr;
+  for (const base of [rpc, ...RPCS.filter(r => r !== rpc)]) {
+    try {
+      const res = await fetch(base + path, init);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      rpc = base;
+      return await res.json();
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+function b64utf8(s) {
+  const bytes = new TextEncoder().encode(s);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function qeval(expr) {
+  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qeval", data: b64utf8(PKG + "." + expr) } });
+  const j = await rpcFetch("/", { method: "POST", headers: { "content-type": "application/json" }, body });
+  const r = j.result.response.ResponseBase;
+  if (!r.Data) throw new Error("query failed: " + (r.Log || "").slice(0, 200));
+  const raw = new TextDecoder().decode(Uint8Array.from(atob(r.Data), c => c.charCodeAt(0)));
+  const m = raw.match(/^\((".*") string\)$/s);
+  if (!m) throw new Error("unexpected query result");
+  return JSON.parse(m[1]);
+}
+
+async function readHeight() {
+  const j = await rpcFetch("/status");
+  height = Number(j.result.sync_info.latest_block_height);
+  heightAt = Date.now();
+}
+
+// A read-only Gno expression that runs the realm's own rule functions and
+// returns the whole game as JSON. qeval has no imports, hence the tiny itoa.
+function stateExpr(H) {
+  return `func() string {
+itoa := func(n int64) string { if n == 0 { return "0" }; neg := n < 0; if neg { n = -n }; s := ""; for n > 0 { s = string(rune('0'+n%10)) + s; n /= 10 }; if neg { s = "-" + s }; return s }
+H := int64(${H})
+q := func(s string) string { return "\\"" + s + "\\"" }
+out := "{\\"holder\\":" + q(peakHolder()) + ",\\"players\\":["
+first := true
+byAddr.Iterate("", "", func(_ string, v any) bool {
+  c := v.(*Cultivator)
+  qi, dev := pendingQi(c, H)
+  d := "false"
+  if dev { d = "true" }
+  if !first { out += "," }
+  first = false
+  out += "{\\"name\\":" + q(c.Name) + ",\\"addr\\":" + q(c.Addr.String()) + ",\\"sect\\":" + q(c.Sect) + ",\\"stage\\":" + itoa(int64(c.Stage)) + ",\\"banked\\":" + itoa(c.Banked) + ",\\"since\\":" + itoa(c.SecludedSince) + ",\\"wounded\\":" + itoa(c.WoundedUntil) + ",\\"guarding\\":" + q(c.Guarding) + ",\\"wins\\":" + itoa(int64(c.AmbushWins)) + ",\\"losses\\":" + itoa(int64(c.AmbushLosses)) + ",\\"power\\":" + itoa(power(c)) + ",\\"qi\\":" + itoa(qi) + ",\\"dev\\":" + d + ",\\"def\\":" + itoa(defensePower(c, H)) + ",\\"guards\\":" + itoa(int64(len(guardsOf(c, H)))) + "}"
+  return false
+})
+out += "],\\"chron\\":["
+n := 0
+for i := len(chronicle) - 1; i >= 0 && n < 12; i-- { if n > 0 { out += "," }; out += q(chronicle[i]); n++ }
+out += "],\\"stele\\":["
+for i, e := range stele { if i > 0 { out += "," }; out += "{\\"name\\":" + q(e.Name) + ",\\"sect\\":" + q(e.Sect) + "}" }
+out += "]}"
+return out
+}()`;
+}
+
+async function refresh() {
+  try {
+    await readHeight();
+    world = JSON.parse(await qeval(stateExpr(height)));
+    setNet(true);
+    render();
+  } catch (e) {
+    console.error(e);
+    setNet(false, e.message);
+  }
+}
+
+let atlasBusy = false;
+async function refreshAtlas() {
+  if (atlasBusy || !height) return;
+  atlasBusy = true;
+  try {
+    const md = await qeval(`mapSVG(${height})`);
+    const m = md.match(/\((data:image\/svg\+xml;base64,[^)]+)\)/);
+    if (m) $("atlas").src = m[1];
+  } catch (e) { console.error(e); }
+  atlasBusy = false;
+}
+
+// Height estimate between polls (Onyx makes a block every few seconds).
+function nowHeight() {
+  return height + Math.floor((Date.now() - heightAt) / 3600);
+}
+
+function liveQi(p) {
+  if (!p.since) return { qi: 0, dev: false };
+  const raw = Math.max(0, nowHeight() - p.since) * rate(p.stage);
+  const limit = cap(p.stage);
+  return raw > limit ? { qi: Math.floor(limit / 2), dev: true } : { qi: raw, dev: false };
+}
+
+// ---------------------------------------------------------------------------
+// Wallet
+// ---------------------------------------------------------------------------
+function adena() { return window.adena; }
+
+async function connect(prompt) {
+  const a = adena();
+  if (!a) {
+    if (prompt) toast("Adena isn't installed in this browser. Get it at adena.app, then reload.", "err");
+    return;
+  }
+  try {
+    if (prompt) {
+      const r = await a.AddEstablish("Heavenly Peak");
+      if (r.status !== "success" && r.type !== "ALREADY_CONNECTED") throw new Error(r.message);
+    }
+    const acc = await a.GetAccount();
+    if (acc.status !== "success") { if (prompt) throw new Error(acc.message); return; }
+    if (acc.data.chainId !== CHAIN_ID) {
+      const sw = a.SwitchNetwork ? await a.SwitchNetwork(CHAIN_ID) : null;
+      if (!sw || sw.status !== "success") {
+        toast("Switch Adena to the Onyx testnet (onyx-1), then connect again.", "err");
+        return;
+      }
+    }
+    me = acc.data.address;
+    try { a.On && a.On("changedAccount", () => connect(false)); a.On && a.On("changedNetwork", () => connect(false)); } catch (_) {}
+    render();
+  } catch (e) {
+    toast("Couldn't connect Adena: " + e.message, "err");
+  }
+}
+
+async function call(func, args, label) {
+  if (busy) return;
+  if (!me) { await connect(true); if (!me) return; }
+  busy = true; render();
+  toast(label + ": approve it in Adena…");
+  try {
+    const r = await adena().DoContract({
+      messages: [{ type: "/vm.m_call", value: { caller: me, send: "", pkg_path: PKG, func, args } }],
+      gasFee: 100000,
+      gasWanted: 20000000,
+      memo: "",
+    });
+    if (r.status === "success") {
+      toast(label + " done. It's on-chain.", "ok");
+      setTimeout(refreshAtlas, 800);
+    } else {
+      toast(friendly(r), "err");
+    }
+  } catch (e) {
+    toast(label + " failed: " + e.message, "err");
+  }
+  busy = false;
+  await refresh();
+}
+
+function friendly(r) {
+  if (r.type === "TRANSACTION_REJECTED") return "You rejected it in Adena. Nothing happened.";
+  const raw = JSON.stringify(r.data || {}) + " " + (r.message || "");
+  const m = raw.match(/(?:panic|Data): ?\\?"?([^"\\]{6,160})/);
+  return "The realm said no: " + (m ? m[1] : (r.message || "unknown error"));
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function sealHTML(p) { return `<div class="seal" style="background:${SECTS[p.sect].color}">${esc(p.name[0].toUpperCase())}</div>`; }
+function mine() { return world && me ? world.players.find(p => p.addr === me) : null; }
+
+function setNet(ok, why) {
+  $("netChip").innerHTML = ok
+    ? `<span class="dot"></span>Onyx · block <b>${height.toLocaleString()}</b>`
+    : `<span class="dot off"></span>Can't reach Onyx${why ? "" : ""}, retrying…`;
+}
+
+function render() {
+  if (!world) return;
+  renderWallet();
+  renderMe();
+  renderSecluded();
+  renderSects();
+  renderBoard();
+  renderChron();
+}
+
+function renderWallet() {
+  const slot = $("walletSlot");
+  if (me) {
+    const p = mine();
+    slot.innerHTML = `<span class="chip">${p ? `<b>${esc(p.name)}</b> · ` : ""}${me.slice(0, 7)}…${me.slice(-4)}</span>`;
+  } else {
+    slot.innerHTML = `<button class="btn small" id="connectBtn">Connect Adena</button>`;
+    $("connectBtn").onclick = () => connect(true);
+  }
+}
+
+function renderMe() {
+  const box = $("me");
+  const p = mine();
+  if (!me) {
+    box.innerHTML = `<h2>Enter the murim</h2>
+      <p class="sub">Connect your Adena wallet on the Onyx testnet to play. Each move is one click and one approval.</p>
+      <button class="btn block" id="cta">Connect Adena</button>
+      <p class="hint">No Adena? Install it from adena.app and grab free test GNOT from faucet.gno.land (pick Onyx).</p>`;
+    $("cta").onclick = () => connect(true);
+    return;
+  }
+  if (!p) {
+    // Keep the join form (and whatever the player typed) across live refreshes.
+    if ($("nameIn") && !box.dataset.force) { $("joinBtn").disabled = busy; return; }
+    delete box.dataset.force;
+    box.innerHTML = `<h2>Choose your path</h2>
+      <p class="sub">Pick a name and a sect. Your sect can't be changed later.</p>
+      <input type="text" id="nameIn" maxlength="16" placeholder="Your name (3–16 letters, numbers, _ or -)">
+      <div class="sects">${Object.entries(SECTS).map(([id, s]) => `
+        <button class="sect ${chosenSect === id ? "on" : ""}" data-sect="${id}" style="border-left:4px solid ${s.color}">
+          <b>${s.name}</b><span>${s.line}</span></button>`).join("")}
+      </div>
+      <button class="btn block" id="joinBtn" ${busy ? "disabled" : ""}>Join the murim</button>`;
+    box.querySelectorAll(".sect").forEach(b => b.onclick = () => { chosenSect = b.dataset.sect; const v = $("nameIn").value; box.dataset.force = "1"; renderMe(); $("nameIn").value = v; });
+    $("joinBtn").onclick = () => {
+      const name = $("nameIn").value.trim();
+      if (!/^[A-Za-z0-9_-]{3,16}$/.test(name)) return toast("Name must be 3–16 letters, numbers, _ or -", "err");
+      if (!chosenSect) return toast("Pick a sect first.", "err");
+      if (world.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return toast("That name is taken.", "err");
+      call("Join", [name, chosenSect], "Join");
+    };
+    return;
+  }
+
+  const h = nowHeight();
+  const wounded = p.wounded > h;
+  const secluded = p.since > 0;
+  const ascended = p.stage >= ASCENSION;
+  const { qi, dev } = liveQi(p);
+  const cost = ascended ? 0 : COST[p.stage];
+  const capacity = cap(p.stage);
+  const guardingSomeone = p.guarding && world.players.some(x => x.name.toLowerCase() === p.guarding && x.since > 0);
+
+  let status, cls = "";
+  if (ascended) { status = "You have reached Heavenly Ascension. Your name is on the stele."; cls = "calm"; }
+  else if (wounded) { status = `Wounded. Resting for about ${p.wounded - h} more blocks before you can act.`; cls = "hot"; }
+  else if (secluded && dev) { status = "Qi deviation! You held too much. Emerge now to salvage half your capacity."; cls = "hot"; }
+  else if (secluded) {
+    const pct = qi / capacity;
+    status = `In seclusion: <b>${qi}</b> qi gathered of ${capacity} capacity.` + (pct > 0.7 ? " Getting close to overflow, and to being a juicy target." : " Rivals can see you here.");
+    cls = pct > 0.7 ? "hot" : "";
+  }
+  else if (guardingSomeone) { status = `Guarding <b>${esc(p.guarding)}</b>. Half your power is added to their defense.`; cls = "calm"; }
+  else { status = p.banked >= cost ? "You have enough qi to break through." : "Walking the murim. Enter seclusion to gather qi."; cls = "calm"; }
+
+  const sect = SECTS[p.sect];
+  box.innerHTML = `
+    <p class="big">${esc(p.name)}</p>
+    <div class="stage">${STAGES[p.stage]} · <span style="color:${sect.color}">${sect.name}</span></div>
+    <div class="status ${cls}">${status}</div>
+    ${secluded ? `<div class="bar ${dev || qi / capacity > .7 ? "hot" : ""}"><i style="width:${Math.min(100, qi / capacity * 100)}%"></i></div>` : ""}
+    <div class="stats">
+      <div class="stat"><small>Banked qi</small><b>${p.banked}</b></div>
+      <div class="stat"><small>Power</small><b>${p.power}</b></div>
+      <div class="stat"><small>Next stage</small><b>${ascended ? "—" : cost}</b></div>
+      <div class="stat"><small>Ambushes</small><b>${p.wins}–${p.losses}</b></div>
+    </div>
+    ${!ascended ? `<div class="bar"><i style="width:${Math.min(100, p.banked / cost * 100)}%"></i></div>
+      <p class="hint">${Math.min(p.banked, cost)} / ${cost} qi toward ${STAGES[p.stage + 1]}</p>` : ""}
+    <div class="stack" style="margin-top:14px">
+      ${secluded
+        ? `<button class="btn block ${dev ? "danger" : ""}" id="emergeBtn" ${busy ? "disabled" : ""}>Emerge and bank ${qi} qi</button>`
+        : `<button class="btn block" id="secludeBtn" ${busy || wounded || ascended ? "disabled" : ""}>Enter seclusion</button>`}
+      <button class="btn ghost block" id="btBtn" ${busy || secluded || wounded || ascended || p.banked < cost ? "disabled" : ""}>Break through to ${ascended ? "—" : STAGES[p.stage + 1]}</button>
+    </div>
+    ${!ascended ? `<p class="hint">In seclusion you gather ${rate(p.stage)} qi per block, up to ${capacity}. Go past that and you lose half and get wounded.</p>` : ""}`;
+  if ($("emergeBtn")) $("emergeBtn").onclick = () => call("Emerge", [], "Emerge");
+  if ($("secludeBtn")) $("secludeBtn").onclick = () => call("Seclude", [], "Enter seclusion");
+  $("btBtn").onclick = () => call("Breakthrough", [], "Breakthrough");
+}
+
+function renderSecluded() {
+  const box = $("secluded");
+  const p = mine();
+  const h = nowHeight();
+  const list = world.players.filter(x => x.since > 0).map(x => ({ ...x, live: liveQi(x) })).sort((a, b) => b.live.qi - a.live.qi);
+  if (!list.length) { box.innerHTML = `<p class="empty">Every cave is empty. Be the first to enter seclusion.</p>`; return; }
+  const canAct = p && !(p.wounded > h) && !(p.since > 0) && p.stage < ASCENSION;
+  box.innerHTML = list.map(x => {
+    const capacity = cap(x.stage);
+    const pct = capacity ? x.live.qi / capacity : 0;
+    const self = p && x.addr === p.addr;
+    const rival = p && !self && x.sect !== p.sect;
+    const ally = p && !self && x.sect === p.sect;
+    let verdict = "";
+    if (rival) verdict = p.power > x.def
+      ? `<div class="verdict win">Your ${p.power} power beats their ${x.def} defense: you'd steal ${Math.floor(x.live.qi / 2)} qi</div>`
+      : `<div class="verdict lose">Their ${x.def} defense holds against your ${p.power}: you'd be wounded</div>`;
+    const actions = self ? `<span class="chip">you</span>`
+      : rival ? `<button class="btn small ${p.power > x.def ? "" : "ghost"}" data-amb="${esc(x.name)}" ${canAct && !busy ? "" : "disabled"}>Ambush</button>`
+      : ally ? `<button class="btn small ghost" data-guard="${esc(x.name)}" ${canAct && !busy ? "" : "disabled"}>Guard</button>`
+      : "";
+    return `<div class="row">${sealHTML(x)}
+      <div class="who"><div class="n">${esc(x.name)} <span class="m">· ${STAGES[x.stage]} · ${SECTS[x.sect].name}</span></div>
+        <div class="m">${x.live.dev ? "Qi deviation!" : `${x.live.qi} / ${capacity} qi`} · defense ${x.def}${x.guards ? ` (${x.guards} guard${x.guards > 1 ? "s" : ""})` : ""}</div>
+        <div class="bar ${x.live.dev || pct > .7 ? "hot" : ""}"><i style="width:${Math.min(100, pct * 100)}%"></i></div>${verdict}</div>
+      <div class="acts">${actions}</div></div>`;
+  }).join("");
+  box.querySelectorAll("[data-amb]").forEach(b => b.onclick = () => call("Ambush", [b.dataset.amb], "Ambush " + b.dataset.amb));
+  box.querySelectorAll("[data-guard]").forEach(b => b.onclick = () => call("Guard", [b.dataset.guard], "Guard " + b.dataset.guard));
+}
+
+function renderSects() {
+  const rows = Object.entries(SECTS).map(([id, s]) => {
+    const ms = world.players.filter(p => p.sect === id);
+    return { id, s, n: ms.length, stages: ms.reduce((a, p) => a + p.stage, 0), banked: ms.reduce((a, p) => a + p.banked, 0) };
+  });
+  $("sectTable").innerHTML = `<tr><th>Sect</th><th class="r">Disciples</th><th class="r">Stages</th></tr>` + rows.map(r => `
+    <tr><td><span style="color:${r.s.color}">●</span> ${r.s.name}${world.holder === r.id ? `<br><span class="holds">Holds the Peak</span>` : ""}</td>
+    <td class="r">${r.n}</td><td class="r">${r.stages}</td></tr>`).join("");
+}
+
+function renderBoard() {
+  const top = [...world.players].sort((a, b) => b.stage - a.stage || b.banked - a.banked).slice(0, 10);
+  $("board").innerHTML = top.length
+    ? `<tr><th>#</th><th>Cultivator</th><th class="r">Stage</th><th class="r">Power</th></tr>` + top.map((p, i) => `
+      <tr><td>${i + 1}</td><td><span style="color:${SECTS[p.sect].color}">●</span> ${esc(p.name)}</td><td class="r">${p.stage}</td><td class="r">${p.power}</td></tr>`).join("")
+    : `<tr><td class="empty">No one has entered the murim yet.</td></tr>`;
+  $("stele").innerHTML = world.stele.length
+    ? `<p class="hint" style="margin-top:12px"><b class="serif" style="color:var(--gilt)">Ascension Stele:</b> ${world.stele.map(e => esc(e.name)).join(", ")}</p>` : "";
+}
+
+function renderChron() {
+  $("chron").innerHTML = world.chron.length
+    ? world.chron.map(l => `<li>${esc(l).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")}</li>`).join("")
+    : `<li class="empty">The murim is quiet.</li>`;
+}
+
+let toastTimer;
+function toast(msg, kind) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = kind || "";
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  if (kind) toastTimer = setTimeout(() => (t.style.display = "none"), 6000);
+}
+
+// ---------------------------------------------------------------------------
+// Boot
+// ---------------------------------------------------------------------------
+$("connectBtn").onclick = () => connect(true);
+(async () => {
+  await refresh();
+  refreshAtlas();
+  // Reconnect silently if this site was already approved in Adena.
+  setTimeout(() => connect(false), 600);
+  setInterval(refresh, 6000);
+  setInterval(refreshAtlas, 20000);
+  // Tick seclusion bars between polls.
+  setInterval(() => { if (world && !busy) { renderMe(); renderSecluded(); } }, 1000);
+})();
+</script>
+</body>
+</html>
