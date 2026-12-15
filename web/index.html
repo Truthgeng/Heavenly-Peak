@@ -397,8 +397,12 @@ function setNet(ok, why) {
     : `<span class="dot off"></span>Can't reach Onyx${why ? "" : ""}, retrying…`;
 }
 
+let lastSig = "";
 function render() {
   if (!world) return;
+  const sig = JSON.stringify([me, busy, world]);
+  if (sig === lastSig) return;
+  lastSig = sig;
   renderWallet();
   renderMe();
   renderSecluded();
@@ -578,7 +582,13 @@ $("connectBtn").onclick = () => connect(true);
   setInterval(refresh, 6000);
   setInterval(refreshAtlas, 20000);
   // Tick seclusion bars between polls.
-  setInterval(() => { if (world && !busy) { renderMe(); renderSecluded(); } }, 1000);
+  // Only redraw when something is actually ticking, so buttons stay put under the cursor.
+  setInterval(() => {
+    if (!world || busy) return;
+    const p = mine();
+    if (p && (p.since > 0 || p.wounded > nowHeight())) renderMe();
+    if (world.players.some(x => x.since > 0)) renderSecluded();
+  }, 1000);
 })();
 </script>
 </body>
