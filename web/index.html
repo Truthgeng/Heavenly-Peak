@@ -312,7 +312,7 @@ function liveQi(p) {
 // ---------------------------------------------------------------------------
 // Wallet
 // ---------------------------------------------------------------------------
-function adena() { return window.adena; }
+function wallet() { return window.adena; }
 
 // Adena injects itself a moment after the page loads.
 async function waitForAdena(ms) {
@@ -358,7 +358,7 @@ async function call(func, args, label) {
   busy = true; render();
   toast(label + ": approve it in Adena…");
   try {
-    const r = await adena().DoContract({
+    const r = await wallet().DoContract({
       messages: [{ type: "/vm.m_call", value: { caller: me, send: "", pkg_path: PKG, func, args } }],
       gasFee: 100000,
       gasWanted: 20000000,
