@@ -2,9 +2,15 @@
 
 A murim cultivation game that lives entirely inside one Gno realm.
 
+- **Play:** https://heavenly-peak.vercel.app (connect Adena on the Onyx testnet, one click per move)
+- **Realm on Onyx testnet:** https://gnoweb.onyx.testnets.gno.land/r/g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z/heavenlypeak
+- **Realm path:** `gno.land/r/g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z/heavenlypeak`
+
 Three sects fight over the Heavenly Peak: the **Mount Hua Sect**, the **Tang Clan** and the **Heavenly Demon Cult**. You join a sect, go into closed-door cultivation to gather qi, and decide when to come out and bank it. Stay in too long and two things can happen: your meridians overflow (qi deviation), or a rival from another sect ambushes you and walks off with half your qi.
 
-The realm's `Render` page is the game screen. There is no frontend, no server and no database. The map, every player's cultivation path and the live list of who is in seclusion are drawn as SVG inside the realm, and every button is a gnoweb transaction link signed with Adena.
+All rules and state live in the realm. There is no server and no database. The realm's `Render` page is a complete view of the game on gno.land: the map, every player's cultivation path and the live list of who is in seclusion are drawn as SVG inside the realm.
+
+The play page in `web/` is a single static HTML file. It holds no game logic: it reads the realm through the Onyx RPC (`vm/qeval` calls to the realm's own rule functions) and sends each move to Adena as a `MsgCall`, so players never need `gnokey`.
 
 ## How to play
 
@@ -48,6 +54,7 @@ Gno has no built-in randomness, and anything computed from public state can be p
 - `render.gno`: the pages
 - `svg.gno`: the live sect atlas and cultivation path, drawn on-chain as self-contained SVG
 - `graphics_test.gno`: checks summit control, seclusion warnings, and visual stage states
+- `web/index.html`: the play page (connect Adena, one-click moves, live state)
 - `game_test.gno`: tests for joining, seclusion, qi deviation, breakthroughs, ascension, ambushes, guards, peak control and rendering
 
 Built for the Gnome Tavern Hackathon on the Onyx testnet.
