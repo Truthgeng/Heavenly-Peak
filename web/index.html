@@ -314,8 +314,18 @@ function liveQi(p) {
 // ---------------------------------------------------------------------------
 function adena() { return window.adena; }
 
+// Adena injects itself a moment after the page loads.
+async function waitForAdena(ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (window.adena && typeof window.adena.GetAccount === "function") return window.adena;
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return window.adena && typeof window.adena.GetAccount === "function" ? window.adena : null;
+}
+
 async function connect(prompt) {
-  const a = adena();
+  const a = await waitForAdena(prompt ? 1500 : 4000);
   if (!a) {
     if (prompt) toast("Adena isn't installed in this browser. Get it at adena.app, then reload.", "err");
     return;
@@ -338,7 +348,7 @@ async function connect(prompt) {
     try { a.On && a.On("changedAccount", () => connect(false)); a.On && a.On("changedNetwork", () => connect(false)); } catch (_) {}
     render();
   } catch (e) {
-    toast("Couldn't connect Adena: " + e.message, "err");
+    if (prompt) toast("Couldn't connect Adena: " + e.message, "err");
   }
 }
 
