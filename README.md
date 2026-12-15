@@ -46,7 +46,8 @@ Gno has no built-in randomness, and anything computed from public state can be p
 
 - `game.gno`: state, rules and the six player actions
 - `render.gno`: the pages
-- `svg.gno`: the map and cultivation path drawings
+- `svg.gno`: the live sect atlas and cultivation path, drawn on-chain as self-contained SVG
+- `graphics_test.gno`: checks summit control, seclusion warnings, and visual stage states
 - `game_test.gno`: tests for joining, seclusion, qi deviation, breakthroughs, ascension, ambushes, guards, peak control and rendering
 
 Built for the Gnome Tavern Hackathon on the Onyx testnet.
