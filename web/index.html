@@ -109,7 +109,7 @@
   <div class="wrap">
     <a class="brand serif" href="#">Heavenly Peak<small>Murim on Gno.land</small></a>
     <div class="spacer"></div>
-    <span class="chip" id="netChip"><span class="dot off"></span>Connecting to Onyx…</span>
+    <span class="chip" id="netChip"><span class="dot off"></span>Connecting…</span>
     <span id="walletSlot"><button class="btn small" id="connectBtn">Connect Adena</button></span>
   </div>
 </header>
@@ -160,10 +160,10 @@
 </main>
 
 <footer class="wrap">
-  Everything here is read from and written to one realm on the Onyx testnet:
+  Everything here is read from and written to one realm on <span id="netName">Gno.land</span>:
   <a id="realmLink" target="_blank" rel="noopener">view the realm on gno.land</a> ·
   <a href="https://github.com/Truthgeng/Heavenly-Peak" target="_blank" rel="noopener">source</a>.
-  Moves cost a small amount of test GNOT for gas.
+  Moves cost a small amount of GNOT for gas.
 </footer>
 
 <div id="toast"></div>
@@ -174,9 +174,15 @@
 // ---------------------------------------------------------------------------
 const OWNER = "g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z";
 const PKG = "gno.land/r/" + OWNER + "/heavenlypeak";
-const CHAIN_ID = "onyx-1";
-const RPCS = ["https://rpc.onyx.testnets.gno.land", "https://onyx.rpc.onbloc.xyz"];
-const GNOWEB = "https://gnoweb.onyx.testnets.gno.land/r/" + OWNER + "/heavenlypeak";
+// Mainnet by default. Add ?net=testnet to play the Onyx testnet copy.
+const NETS = {
+  mainnet: { chain: "gnoland-1", label: "Gno.land mainnet (gnoland-1)", rpcs: ["https://rpc.gno.land"], web: "https://gno.land" },
+  testnet: { chain: "onyx-1", label: "Onyx testnet (onyx-1)", rpcs: ["https://rpc.onyx.testnets.gno.land", "https://onyx.rpc.onbloc.xyz"], web: "https://gnoweb.onyx.testnets.gno.land" },
+};
+const NET = NETS[new URLSearchParams(location.search).get("net") === "testnet" ? "testnet" : "mainnet"];
+const CHAIN_ID = NET.chain;
+const RPCS = NET.rpcs;
+const GNOWEB = NET.web + "/r/" + OWNER + "/heavenlypeak";
 
 // Rules, mirrored from game.gno for instant feedback between polls.
 const STAGES = ["Mortal", "Body Tempering", "Qi Condensation", "Foundation Establishment", "Core Formation", "Nascent Soul", "Heavenly Ascension"];
@@ -203,6 +209,7 @@ let chosenSect = "";
 
 const $ = id => document.getElementById(id);
 document.getElementById("realmLink").href = GNOWEB;
+document.getElementById("netName").textContent = NET.label;
 
 // ---------------------------------------------------------------------------
 // Chain reads
@@ -297,7 +304,7 @@ async function refreshAtlas() {
   atlasBusy = false;
 }
 
-// Height estimate between polls (Onyx makes a block every few seconds).
+// Height estimate between polls (Gno.land makes a block every few seconds).
 function nowHeight() {
   return height + Math.floor((Date.now() - heightAt) / 3600);
 }
@@ -338,9 +345,12 @@ async function connect(prompt) {
     const acc = await a.GetAccount();
     if (acc.status !== "success") { if (prompt) throw new Error(acc.message); return; }
     if (acc.data.chainId !== CHAIN_ID) {
-      const sw = a.SwitchNetwork ? await a.SwitchNetwork(CHAIN_ID) : null;
+      // Only ask Adena to switch when the player clicked Connect. Never
+      // switch on our own: other sites and tabs may need another network.
+      const sw = prompt && a.SwitchNetwork ? await a.SwitchNetwork(CHAIN_ID) : null;
       if (!sw || sw.status !== "success") {
-        toast("Switch Adena to the Onyx testnet (onyx-1), then connect again.", "err");
+        me = null; render();
+        if (prompt) toast("Switch Adena to " + NET.label + ", then connect again.", "err");
         return;
       }
     }
@@ -393,8 +403,8 @@ function mine() { return world && me ? world.players.find(p => p.addr === me) : 
 
 function setNet(ok, why) {
   $("netChip").innerHTML = ok
-    ? `<span class="dot"></span>Onyx · block <b>${height.toLocaleString()}</b>`
-    : `<span class="dot off"></span>Can't reach Onyx${why ? "" : ""}, retrying…`;
+    ? `<span class="dot"></span>${NET === NETS.mainnet ? "Mainnet" : "Onyx"} · block <b>${height.toLocaleString()}</b>`
+    : `<span class="dot off"></span>Can't reach ${NET === NETS.mainnet ? "Gno.land" : "Onyx"}, retrying…`;
 }
 
 let lastSig = "";
@@ -427,9 +437,9 @@ function renderMe() {
   const p = mine();
   if (!me) {
     box.innerHTML = `<h2>Enter the murim</h2>
-      <p class="sub">Connect your Adena wallet on the Onyx testnet to play. Each move is one click and one approval.</p>
+      <p class="sub">Connect your Adena wallet on ${NET.label} to play. Each move is one click and one approval.</p>
       <button class="btn block" id="cta">Connect Adena</button>
-      <p class="hint">No Adena? Install it from adena.app and grab free test GNOT from faucet.gno.land (pick Onyx).</p>`;
+      <p class="hint">${NET === NETS.mainnet ? "No Adena? Install it from adena.app. Moves need a little GNOT for gas." : "No Adena? Install it from adena.app and grab free test GNOT from faucet.gno.land (pick Onyx)."}</p>`;
     $("cta").onclick = () => connect(true);
     return;
   }

@@ -2,15 +2,16 @@
 
 A murim cultivation game that lives entirely inside one Gno realm.
 
-- **Play:** https://heavenly-peak.vercel.app (connect Adena on the Onyx testnet, one click per move)
-- **Realm on Onyx testnet:** https://gnoweb.onyx.testnets.gno.land/r/g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z/heavenlypeak
+- **Play:** https://heavenly-peak.vercel.app (connect Adena on Gno.land mainnet, one click per move)
+- **Realm on mainnet (gnoland-1):** https://gno.land/r/g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z/heavenlypeak
+- **Realm on Onyx testnet:** https://gnoweb.onyx.testnets.gno.land/r/g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z/heavenlypeak (play it at https://heavenly-peak.vercel.app/?net=testnet)
 - **Realm path:** `gno.land/r/g1epvcc6n6euswfqqu4y222acx0xhnzm9hy76z0z/heavenlypeak`
 
 Three sects fight over the Heavenly Peak: the **Mount Hua Sect**, the **Tang Clan** and the **Heavenly Demon Cult**. You join a sect, go into closed-door cultivation to gather qi, and decide when to come out and bank it. Stay in too long and two things can happen: your meridians overflow (qi deviation), or a rival from another sect ambushes you and walks off with half your qi.
 
 All rules and state live in the realm. There is no server and no database. The realm's `Render` page is a complete view of the game on gno.land: the map, every player's cultivation path and the live list of who is in seclusion are drawn as SVG inside the realm.
 
-The play page in `web/` is a single static HTML file. It holds no game logic: it reads the realm through the Onyx RPC (`vm/qeval` calls to the realm's own rule functions) and sends each move to Adena as a `MsgCall`, so players never need `gnokey`.
+The play page in `web/` is a single static HTML file. It holds no game logic: it reads the realm through the Gno.land RPC (`vm/qeval` calls to the realm's own rule functions) and sends each move to Adena as a `MsgCall`, so players never need `gnokey`.
 
 ## How to play
 
@@ -57,4 +58,4 @@ Gno has no built-in randomness, and anything computed from public state can be p
 - `web/index.html`: the play page (connect Adena, one-click moves, live state)
 - `game_test.gno`: tests for joining, seclusion, qi deviation, breakthroughs, ascension, ambushes, guards, peak control and rendering
 
-Built for the Gnome Tavern Hackathon on the Onyx testnet.
+Built for the Gnome Tavern Hackathon. Deployed on the Onyx testnet and on Gno.land mainnet with the same package path.
